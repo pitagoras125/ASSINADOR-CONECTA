@@ -69,7 +69,7 @@ class PositionDialog(QDialog):
     def __init__(self,path,parent=None,initial=None,preview_name='NOME DO ASSINANTE',method='cert'):
         super().__init__(parent);self.setWindowTitle('Posicionar chancela • prévia');self.resize(880,730)
         self.path=str(path);self.reader=PdfReader(self.path);self.doc=pdfium.PdfDocument(self.path);self.doc.init_forms();self.chosen=None
-        self.setStyleSheet('QDialog{background:#f4f6fa} QLabel{color:#233953} QPushButton{padding:8px 14px;border:1px solid #ccd8e9;border-radius:6px;background:white} QPushButton#apply{background:#080b12;color:white}')
+        self.setStyleSheet('QDialog{background:#ffffff} QLabel{color:#1f2937} QPushButton{padding:8px 14px;border:1px solid #e5e7eb;border-radius:8px;background:#ffffff;color:#111827} QPushButton#apply{background:#4f46e5;color:#ffffff;border:0;font-weight:600}')
         layout=QVBoxLayout(self);top=QHBoxLayout();layout.addLayout(top)
         top.addWidget(QLabel('Página'));self.page=QSpinBox();self.page.setRange(1,len(self.reader.pages));top.addWidget(self.page)
         top.addSpacing(14);top.addWidget(QLabel('Arraste na página para escolher a área'));top.addStretch()
@@ -128,7 +128,7 @@ class PositionDialog(QDialog):
 
 class BatchFilesDialog(QDialog):
     def __init__(self,parent=None,paths=None,placements=None):
-        super().__init__(parent);self.setWindowTitle('Assinatura em lote');self.resize(700,450)
+        super().__init__(parent);self.setWindowTitle('Assinatura em lote');self.resize(700,450);self.setAcceptDrops(True)
         self.paths=list(paths or []);self.placements=dict(placements or {})
         layout=QVBoxLayout(self);layout.addWidget(QLabel('Selecione os PDFs. Cada original será preservado; os resultados vão para uma pasta escolhida.'))
         self.items=QListWidget();layout.addWidget(self.items,1)
@@ -136,7 +136,7 @@ class BatchFilesDialog(QDialog):
         for label,fn in [('Adicionar PDFs',self.add_files),('Remover',self.remove),('Posicionar neste PDF',self.position)]:
             b=QPushButton(label);b.clicked.connect(fn);row.addWidget(b)
         layout.addWidget(QLabel('Sem posição escolhida: o programa usa uma área sem outra chancela no rodapé.\nO lote usa um único método e signatário por execução.'))
-        row=QHBoxLayout();layout.addLayout(row);cancel=QPushButton('Cancelar');cancel.clicked.connect(self.reject);row.addWidget(cancel);row.addStretch();ready=QPushButton('Preparar assinaturas');ready.clicked.connect(self.confirm);row.addWidget(ready);self.refresh()
+        row=QHBoxLayout();layout.addLayout(row);cancel=QPushButton('Cancelar');cancel.clicked.connect(self.reject);row.addWidget(cancel);row.addStretch();ready=QPushButton('Preparar assinaturas');ready.setObjectName('primary');ready.clicked.connect(self.confirm);row.addWidget(ready);self.refresh()
     def refresh(self):
         self.items.clear()
         for path in self.paths:self.items.addItem(Path(path).name+('   • posição escolhida' if str(Path(path).resolve()) in self.placements else '   • automática'))
